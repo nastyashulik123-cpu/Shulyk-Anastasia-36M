@@ -1,0 +1,7 @@
+/* Optional GA4 connection. Insert your own G- identifier and enable only with appropriate user consent. */
+const GA4_ID = ''; // Set the Measurement ID from the actual GA4 web stream.
+let gaEnabled = false;
+window.dataLayer = window.dataLayer || []; function gtag(){window.dataLayer.push(arguments);}
+function toggleGA(){if(!/^G-[A-Z0-9]+$/.test(GA4_ID))return false;if(gaEnabled){gaEnabled=false;window['ga-disable-'+GA4_ID]=true;return false;}window['ga-disable-'+GA4_ID]=false;if(!document.getElementById('ga4-tag')){const s=document.createElement('script');s.id='ga4-tag';s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(GA4_ID);document.head.appendChild(s);gtag('js',new Date());gtag('config',GA4_ID,{send_page_view:false});}gaEnabled=true;gtag('event','page_view',{page_title:document.title});return true;}
+const cmAnalytics=(()=>{let events=[];try{events=JSON.parse(localStorage.getItem('carmate_events')||'[]');if(!Array.isArray(events))events=[];}catch{}function save(){try{localStorage.setItem('carmate_events',JSON.stringify(events));}catch{}}return {track(name,params={}){const event={event:name,time:new Date().toISOString(),params};events.push(event);events=events.slice(-300);save();if(gaEnabled && name!=='search')gtag('event',name,params);},list(){return events.slice();},clear(){events=[];save();}}})();
+cmAnalytics.track('page_view',{page_title:document.title});
